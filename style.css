@@ -157,6 +157,9 @@ em { font-style: italic; }
   box-shadow: var(--shadow-soft);
 }
 
+/* swipe hint — mobile only, hidden on desktop */
+.swipe-hint { display: none; }
+
 /* ─────────── Loader ─────────── */
 .loader {
   position: fixed;
@@ -1283,27 +1286,93 @@ em { font-style: italic; }
   .cursor-dot, .cursor-ring, .mouse-glow { display: none; }
   button, a { cursor: pointer; }
 
-  .menu-tiles { grid-template-columns: 1fr; }
   .menu-head { flex-direction: column; align-items: flex-start; }
 
-  /* gallery collapses to a soft column stack — keep playful tilts */
+  /* ── menu becomes a swipeable snap-slider ── */
+  .menu-tiles {
+    display: flex;
+    grid-template-columns: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 16px;
+    padding: 10px 4px 26px;
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .menu-tiles::-webkit-scrollbar { display: none; }
+  .menu-tiles .tile,
+  .menu-tiles .tile.reveal.in {
+    flex: 0 0 80%;
+    max-width: 320px;
+    scroll-snap-align: center;
+    transform: scale(0.94);
+    opacity: 0.75;
+    filter: none;
+    transition: transform 0.5s var(--ease), opacity 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  }
+  .menu-tiles .tile.is-center,
+  .menu-tiles .tile.reveal.in.is-center {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: var(--shadow-pink), var(--shadow-soft);
+  }
+  /* swipe hint under the slider */
+  .menu-tiles::after {
+    content: "";
+    flex: 0 0 8px;
+  }
+  .swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .swipe-hint::after {
+    content: "→";
+    letter-spacing: 0;
+    animation: nudge 1.6s var(--ease) infinite;
+  }
+  @keyframes nudge {
+    0%, 100% { transform: translateX(0); opacity: 0.5; }
+    50% { transform: translateX(8px); opacity: 1; }
+  }
+
+  /* ── gallery becomes a swipeable snap-slider too ── */
   .gallery-stack {
     height: auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 16px;
+    margin-left: -20px;
+    margin-right: -20px;
+    padding: 10px 20px 24px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
+  .gallery-stack::-webkit-scrollbar { display: none; }
   .g-item {
     position: static;
-    width: 100% !important;
-    height: 180px !important;
+    flex: 0 0 72%;
+    max-width: 300px;
+    height: 300px !important;
+    width: auto !important;
+    scroll-snap-align: center;
   }
   .g-item, .gallery-stack .reveal-img.in { transform: rotate(0) !important; }
   .gallery-stack .reveal-img.in.g-1 { transform: rotate(-1.5deg) !important; }
   .gallery-stack .reveal-img.in.g-2 { transform: rotate(1.5deg) !important; }
   .gallery-stack .reveal-img.in.g-4 { transform: rotate(1deg) !important; }
   .gallery-stack .reveal-img.in.g-5 { transform: rotate(-1deg) !important; }
-  .g-3 { grid-column: span 2; height: 220px !important; }
+  .g-3 { grid-column: auto; }
 
   .field-row { grid-template-columns: 1fr; }
   .footer-top { grid-template-columns: 1fr; }

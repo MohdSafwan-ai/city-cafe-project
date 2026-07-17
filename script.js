@@ -195,6 +195,11 @@ tabs.forEach((tab) => {
         tile.classList.add("hide");
       }
     });
+
+    // mobile slider: jump back to start and re-spotlight
+    const wrap = document.querySelector(".menu-tiles");
+    wrap.scrollTo({ left: 0, behavior: "smooth" });
+    wrap.dispatchEvent(new Event("scroll"));
   });
 });
 
@@ -273,6 +278,37 @@ newsForm.addEventListener("submit", (e) => {
   newsSuccess.textContent = "You're on the list. Sweet mail incoming ✿";
   newsForm.reset();
 });
+
+/* ─────────── Mobile snap-sliders: spotlight the centered card ─────────── */
+function watchSlider(containerSel, itemSel) {
+  const container = document.querySelector(containerSel);
+  if (!container) return;
+
+  let raf;
+  function updateCenter() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const mid = container.getBoundingClientRect().left + container.clientWidth / 2;
+      let best = null, bestDist = Infinity;
+      container.querySelectorAll(itemSel).forEach((item) => {
+        const r = item.getBoundingClientRect();
+        const dist = Math.abs(r.left + r.width / 2 - mid);
+        if (dist < bestDist) { bestDist = dist; best = item; }
+        item.classList.remove("is-center");
+      });
+      if (best) best.classList.add("is-center");
+    });
+  }
+
+  container.addEventListener("scroll", updateCenter, { passive: true });
+  window.addEventListener("resize", updateCenter);
+  updateCenter();
+}
+
+if (window.matchMedia("(max-width: 640px)").matches) {
+  watchSlider(".menu-tiles", ".tile:not(.hide)");
+  watchSlider(".gallery-stack", ".g-item");
+}
 
 /* ─────────── Active nav link on scroll ─────────── */
 const sections = document.querySelectorAll("section[id], footer[id]");
